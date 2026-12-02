@@ -1,0 +1,54 @@
+
+# Python : caches et environnements virtuels
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Éditeurs et IDE
+.vscode/
+.idea/
+*.swp
+
+
+# Fichiers système (Windows, macOS)
+
+Thumbs.db
+desktop.ini
+.DS_Store
+
+
+# Fichiers de verrouillage Office (créés quand le .pptx est ouvert)
+
+~$*
+
+
+# Images intermédiaires de la présentation
+# (régénérées par : python presentation/build_deck.py)
+
+outputs/slide_*.png
+
+
+# Restes de la démonstration et sauvegardes locales
+
+demo_params.json
+params_backup.json
+plan_demo.png
+*.bak
+*.tmp
+
+
+# Documents personnels de préparation (guides, démo, discours)
+
+GUIDE_Projet.md
+presentation/Guide_Demo.md
+presentation/Discours_presentation.md
+
+
+# Modèle de présentation fourni (non redistribué)
+
+presentation/_base_template.pptx

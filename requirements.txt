@@ -1,0 +1,7 @@
+# Outil de planification (back_end, front_end, main, tests)
+numpy>=1.26
+matplotlib>=3.9
+
+# Génération de la présentation (presentation/build_deck.py uniquement)
+python-pptx>=1.0
+lxml>=5.0

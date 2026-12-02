@@ -1,0 +1,4 @@
+﻿scenario;N_groupes;interferers;SIR_dB;SIR_ok;users_per_cell;R_couverture_km;R_capacite_km;R_retenu_km;cellules;sites
+1 canal = 1 utilisateur (N=9);9;6;17.267;True;13;9.046;1.582;1.582;154;154
+TDMA 8 TS/porteuse (N=9);9;6;17.267;True;102;9.046;4.431;4.431;20;20
+Sectorisation 3x120° + TDMA (7/21);21;2;20.129;True;38;9.046;2.704;2.704;53;18

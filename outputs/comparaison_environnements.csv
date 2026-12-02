@@ -1,0 +1,4 @@
+﻿environnement;n;R_km;D_km;SIR_dB;SIR_ok;N_min_for_SIR;Surface_cellule_km2;Abonnes_cellule;Actifs_cellule;sites_needed;R_max_capacity_km
+rural;3.000;13.057;67.845;13.689;False;16;442.923;8858.466;885.847;3;1.582
+sub-urbain;3.500;9.046;47.002;17.267;True;9;212.578;4251.553;425.155;5;1.582
+urbain;4.000;6.869;35.691;20.846;True;7;122.577;2451.542;245.154;9;1.582

@@ -1,0 +1,7 @@
+# Fins de ligne normalisées (le projet est développé sous Windows)
+* text=auto
+
+# Fichiers binaires : jamais de conversion ni de diff texte
+*.pptx binary
+*.png  binary
+*.pdf  binary
