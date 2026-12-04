@@ -96,12 +96,13 @@ class App(tk.Tk):
         calc.grid(row=0, column=0, columnspan=2, sticky="ew", pady=1)
         for k, (txt, cmd) in enumerate((("Comparer N = 3, 4, 7, 9, 12", self.compare_window),
                                         ("Comparer environnements", self.env_window),
+                                        ("Solutions capacité : TDMA / sectorisation", self.tdma_window),
                                         ("Sauvegarder", self.save), ("Enregistrer sous…", self.save_as),
                                         ("Ouvrir…", self.open), ("Exporter PNG", self.export_png),
                                         ("Exporter canaux (JSON)", self.export_json))):
-            span = 2 if k < 2 else 1
-            row = 1 + k if k < 2 else 3 + (k - 2) // 2
-            col = 0 if k < 2 else (k - 2) % 2
+            span = 2 if k < 3 else 1
+            row = 1 + k if k < 3 else 4 + (k - 3) // 2
+            col = 0 if k < 3 else (k - 3) % 2
             ttk.Button(btns, text=txt, command=cmd).grid(row=row, column=col, columnspan=span,
                                                          sticky="ew", pady=1, padx=1)
         btns.columnconfigure(0, weight=1)
@@ -199,18 +200,46 @@ class App(tk.Tk):
         color = "#2e3e64" if good is None else ("#007a14" if good else "#c62324")
         self.tiles[key].config(text=txt, foreground=color)
 
-    def _table_window(self, title, columns, rows):
+    def _table_window(self, title, columns, rows, note=None, widths=None):
         win = tk.Toplevel(self)
         win.title(title)
         tv = ttk.Treeview(win, columns=columns, show="headings", height=len(rows))
-        for c in columns:
+        for i, c in enumerate(columns):
             tv.heading(c, text=c)
-            tv.column(c, width=125, anchor="center")
+            tv.column(c, width=(widths or {}).get(i, 125), anchor="center")
         tv.tag_configure("ok", foreground="#007a14")
         tv.tag_configure("ko", foreground="#c62324")
         for vals, ok in rows:
             tv.insert("", tk.END, values=vals, tags=("ok" if ok else "ko",))
         tv.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
+        if note:
+            ttk.Label(win, text=note, justify="left").pack(anchor="w", padx=8, pady=(0, 8))
+
+    def tdma_window(self):
+        """Pistes de correction de la capacité : 1 canal = 1 utilisateur, TDMA, sectorisation 7/21.
+        Pour chaque cas, R retenu = min(R couverture, R capacité) : tous les actifs sont servis."""
+        try:
+            p = self._read_form()
+        except Exception as e:
+            messagebox.showerror("Paramètres", str(e))
+            return
+        base = be.compute_plan(p, with_grid=False)
+        cols = ("Scénario", "S/I (dB)", f"≥ {p['SIR_min_dB']} dB ?", "Utilisateurs/cellule",
+                "R couverture (km)", "R capacité (km)", "R retenu (km)", "Cellules",
+                f"Sites ({p['Zone_km2']:.0f} km²)")
+        rows = [((s["scenario"], f"{s['SIR_dB']:.2f}", "✓ oui" if s["SIR_ok"] else "✗ non",
+                  s["users_per_cell"], f"{s['R_couverture_km']:.2f}", f"{s['R_capacite_km']:.2f}",
+                  f"{s['R_retenu_km']:.2f}", s["cellules"], s["sites"]), s["SIR_ok"])
+                for s in be.solution_scenarios(p)]
+        tdma_users = rows[1][0][3]
+        note = (f"Actifs par cellule avec R = {base['R_km']:.2f} km : {base['Actifs_cellule']:.0f}.\n"
+                f"TDMA : 8 time-slots par porteuse, moins 2 pour la signalisation "
+                f"→ {tdma_users} utilisateurs servis par cellule.\n"
+                "R retenu = min(R couverture, R capacité) : dans chaque scénario, tous les utilisateurs "
+                "actifs ont un canal.\n"
+                "Sectorisation 3 × 120° : 2 interféreurs au lieu de 6, motif 7/21, 3 secteurs par site.")
+        self._table_window(f"Solutions de capacité (N = {p['N']}, {p['Dst_ab']} ab./km², "
+                           f"T_act = {p['T_act']})", cols, rows, note, widths={0: 250})
 
     def compare_window(self):
         try:
